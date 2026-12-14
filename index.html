@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Aje ajmar - V4 - معاينة صحيحة</title>
+<title>Aje ajmar - V5 - بداية بالمحتوى</title>
 <style>
 *{box-sizing:border-box}
 body{background:#021533;font-family:system-ui,Tahoma,Arial,sans-serif;padding:10px;color:#fff;margin:0}
@@ -52,9 +52,9 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 
 <div class="card pane on" id="paneUp">
 <h3>① رفع فيديو أو صورة</h3>
-<label>ارفع الفيديو</label>
+<label>ارفع الفيديو - يظهر محتواه فورا في المعاينة</label>
 <input type="file" id="videoUp" accept="video/*">
-<video id="realVideo" playsinline controls muted></video>
+<video id="realVideo" playsinline controls muted loop preload="auto"></video>
 <label>أو صورة (بدل الفيديو)</label>
 <input type="file" id="imgUp" accept="image/*">
 <label>صوت (اختياري)</label>
@@ -65,7 +65,7 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 </div>
 
 <div class="card pane" id="paneLive">
-<h3>② التصوير المباشر</h3>
+<h3>② التصوير المباشر - لم يتغير</h3>
 <video id="realCam" playsinline autoplay muted></video>
 <div class="row">
 <button class="b1" id="btnCamOn">🎥 تشغيل الكاميرا</button>
@@ -78,7 +78,7 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 </div>
 
 <div class="card">
-<h3>⚙️ الخبر والهوية - شفاف وذكي</h3>
+<h3>⚙️ الخبر والهوية - شفاف</h3>
 <label>نص الخبر - سطرين / ثلاثة - شفاف فوق الفيديو</label>
 <input type="text" id="fullText" value="رئيس الجمهورية يتوجه إلى تركيا ويودع من قبل وزير الداخلية" maxlength="110">
 <div class="row">
@@ -101,13 +101,13 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 
 <div class="card">
 <h3>🎬 التسجيل</h3>
-<button class="b2" id="btnStart">🎬 بدء التسجيل - يبدأ كفيديو عادي</button>
+<button class="b2" id="btnStart">🎬 بدء التسجيل - يبدأ بمحتوى الفيديو</button>
 <div class="row">
 <button class="b5 hid" id="btnPause">⏸️ إيقاف مؤقت</button>
 <button class="b3 hid" id="btnStop">⏹️ إيقاف وختم</button>
 </div>
 <button class="b1 hid" id="btnDownload">⬇️ تحميل الفيديو</button>
-<div class="note">يعمل بدون إنترنت. اللي تشوفه في المعاينة هو اللي يخرج في الفيديو.</div>
+<div class="note">يعمل بدون إنترنت. المعاينة = الفيديو النهائي.</div>
 </div>
 </div>
 
@@ -159,7 +159,6 @@ $('resSel').addEventListener('change',e=>{ if(phase!=='idle'){e.target.value=Str
 function rr(a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.lineTo(a+w-r,b); x.quadraticCurveTo(a+w,b,a+w,b+r); x.lineTo(a+w,b+h-r); x.quadraticCurveTo(a+w,b+h,a+w-r,b+h); x.lineTo(a+r,b+h); x.quadraticCurveTo(a,b+h,a,b+h-r); x.lineTo(a,b+r); x.quadraticCurveTo(a,b,a+r,b); x.closePath(); }
 function glow(c,b){ x.shadowColor=c; x.shadowBlur=b; }
 function noGlow(){ x.shadowBlur=0; x.shadowColor='transparent'; }
-
 function person(cx,cy,s){
   let g=x.createLinearGradient(0,cy-s/2,0,cy+s/2); g.addColorStop(0,'#35e0ff'); g.addColorStop(1,'#00a9e8');
   x.fillStyle=g;
@@ -195,8 +194,6 @@ function wrap(text,maxW,fs){
   for(let w of words){ let t=cur?cur+' '+w:w; if(x.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }
   if(cur) lines.push(cur); return lines;
 }
-
-// رسم الفيديو يغطي الشاشة كاملة
 function coverFull(src,vw,vh,zoom){
   const va=vw/vh, ta=1;
   let sw=vw, sh=vh, sx=0, sy=0;
@@ -204,8 +201,6 @@ function coverFull(src,vw,vh,zoom){
   if(zoom>1){ sx+=sw*(1-1/zoom)/2; sy+=sh*(1-1/zoom)/2; sw/=zoom; sh/=zoom; }
   try{ x.drawImage(src,sx,sy,sw,sh,0,0,W,W); }catch(e){}
 }
-
-// رسم الخبر الشفاف فقط - بدون أي صندوق
 function drawNews(){
   let h1=$('fullText').value.slice(0,110).trim();
   if(!h1) return;
@@ -224,10 +219,7 @@ function drawNews(){
     x.fillText(l, W/2, top + i*lh);
     x.restore();
   });
-  // تدرج خفيف جدا أسفل النص فقط للقراءة، بدون شريط أسود
-  // لا نرسم أي مستطيل - فقط النص
 }
-
 function drawBottom(){
   let cy=1535;
   x.save(); x.shadowColor='rgba(0,0,0,0.85)'; x.shadowBlur=10;
@@ -236,7 +228,6 @@ function drawBottom(){
   x.fillStyle='#fff'; x.fillText($('phoneText').value||'26361821', 1390, cy+2);
   x.restore();
 }
-
 function cardOutro(tp,dur){
   x.setTransform(S,0,0,S,0,0);
   let g=x.createLinearGradient(0,0,0,W); g.addColorStop(0,'#08285a'); g.addColorStop(1,'#010712');
@@ -263,8 +254,8 @@ function cardOutro(tp,dur){
   x.setTransform(1,0,0,1,0,0);
 }
 
+// --- إصلاح السواد: نرسم الفيديو حتى في حالة idle للمعاينة ---
 function drawMain(){
-  // إصلاح المعاينة: نرسم مباشرة على نفس الكانفس، بلا طبقات
   x.setTransform(S,0,0,S,0,0);
   x.fillStyle='#000'; x.fillRect(0,0,W,W);
   let drew=false;
@@ -276,11 +267,10 @@ function drawMain(){
   if(mode==='upload'){
     if(img){ coverFull(img, img.naturalWidth, img.naturalHeight, hookZoom); drew=true; }
     else if(videoReady && videoEl.readyState>=2 && videoEl.videoWidth>0){
+      // في المعاينة وفي التسجيل: نرسم الفيديو مباشرة، حتى لو كان واقف
+      // إذا كان واقف، نرسم أول إطار - لا نترك سواد
       coverFull(videoEl, videoEl.videoWidth, videoEl.videoHeight, hookZoom); drew=true;
-      $('debug').textContent='الفيديو: '+videoEl.currentTime.toFixed(1)+' / '+(videoEl.duration||0).toFixed(1)+' ث';
-    } else if(videoReady){
-      // الفيديو موجود لكن لم يجهز بعد - نطلب تشغيل خفيف للمعاينة
-      $('debug').textContent='جاري تحميل الفيديو للمعاينة... اضغط تشغيل في الفيديو الأصلي';
+      $('debug').textContent='الفيديو: '+videoEl.currentTime.toFixed(1)+' / '+(videoEl.duration||0).toFixed(1)+' ث - المعاينة حية ✅';
     }
   } else if(camReady && camEl.readyState>=2 && camEl.videoWidth>0){
     if(camEl.paused) camEl.play().catch(()=>{});
@@ -288,21 +278,17 @@ function drawMain(){
     $('debug').textContent = phase==='main' ? '🔴 يصور الآن ✅' : 'الكاميرا تعمل ✅';
   }
   if(!drew){
-    // في المعاينة قبل الرفع: أسود فقط، بدون نص يظهر في التسجيل
     x.fillStyle='#000'; x.fillRect(0,0,W,W);
-    // نص المعاينة فقط في الصفحة، ليس في الفيديو - نرسمه خفيفا في المعاينة فقط عندما لا نسجل
     if(phase==='idle'){
       x.fillStyle='rgba(255,255,255,0.35)'; x.font='900 44px system-ui, Tahoma, Arial, sans-serif'; x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle';
       x.fillText('المعاينة هنا - ارفع فيديو لتراه', 800, 760);
     }
   }
-  if(drew || phase==='main'){
+  if(drew){
     drawNews();
     drawBottom();
-    // شعار صغير أعلى اليمين
     logoCircle(W-85, 85, 130);
   }
-  // شريط تقدم رقيق
   if($('optHook').checked && phase==='main' && mode==='upload' && videoReady && videoEl.duration){
     let p=videoEl.currentTime/videoEl.duration;
     x.fillStyle='rgba(255,255,255,0.25)'; x.fillRect(0, W-6, W, 6);
@@ -321,9 +307,10 @@ function drawMain(){
 
 function beginMain(now){
   phase='main'; mainT0=now; lastVT=0; lastVTime=now;
+  // لا نعيد currentTime إلى 0 هنا للفيديو المرفوع، لأنه أصبح جاهزا ويلعب
+  // للصورة فقط نبدأ الصوت
   if(mode==='upload'){
-    if(videoReady&&!img){ videoEl.currentTime=0; videoEl.muted=false; videoEl.volume=1; videoEl.play().catch(()=>{}); }
-    else if(img&&audioReady){ audioEl.currentTime=0; audioEl.muted=false; audioEl.volume=1; audioEl.play().catch(()=>{}); }
+    if(img&&audioReady){ audioEl.currentTime=0; audioEl.muted=false; audioEl.volume=1; audioEl.play().catch(()=>{}); }
   }
 }
 function beginOutro(now){
@@ -382,18 +369,36 @@ function setMode(m){
   $('tabLive').classList.toggle('on',m==='live');
   $('paneUp').classList.toggle('on',m==='upload');
   $('paneLive').classList.toggle('on',m==='live');
-  if(m==='upload') stopCam(); else { try{videoEl.pause()}catch(e){} }
+  if(m==='upload'){
+    stopCam();
+    // عند الرجوع لرفع الفيديو، أعد تشغيل المعاينة
+    if(videoReady && !img){ videoEl.loop=true; videoEl.muted=true; videoEl.play().catch(()=>{}); }
+  } else { try{videoEl.pause()}catch(e){} }
   $('debug').textContent='';
 }
 $('tabUp').onclick=()=>setMode('upload');
 $('tabLive').onclick=()=>setMode('live');
 
 $('logoUp').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ logoImg=im; }; im.src=URL.createObjectURL(f); });
+
+// --- رفع الفيديو: معاينة حية فورا، بدون سواد ---
 $('videoUp').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
   img=null; videoReady=false;
   videoEl.src=URL.createObjectURL(f); videoEl.load();
-  videoEl.onloadedmetadata=()=>{ videoReady=true; videoEl.currentTime=0; videoEl.muted=true; videoEl.play().then(()=>{ videoEl.pause(); }).catch(()=>{}); setStatus('ok','✅ تم رفع الفيديو - تشوفو دابا في المعاينة - اضغط بدء التسجيل'); };
+  videoEl.loop=true; videoEl.muted=true; videoEl.playsInline=true;
+  videoEl.onloadedmetadata=()=>{
+    videoReady=true;
+    // نقفز لـ 0.1 ثانية لتفادي الإطار الأسود الأول
+    try{ videoEl.currentTime=0.1; }catch(err){}
+  };
+  videoEl.onseeked=()=>{
+    videoReady=true;
+    // تشغيل المعاينة فورا حتى يظهر المحتوى
+    videoEl.play().then(()=>{
+      setStatus('ok','✅ تم رفع الفيديو - تشوف محتواه دابا في المعاينة - اضغط بدء التسجيل');
+    }).catch(()=>{ setStatus('ok','✅ تم رفع الفيديو - اضغط Play في الفيديو الصغير لتراه في المعاينة'); });
+  };
   videoEl.oncanplay=()=>{ videoReady=true; };
 });
 $('imgUp').addEventListener('change',e=>{
@@ -424,7 +429,7 @@ async function startCam(f){
     try{ if(camStream.getAudioTracks().length){ camSrc=actx.createMediaStreamSource(camStream); camSrc.connect(master); } }catch(e){}
     camReady=true; facing=f;
     camEl.className=f==='user'?'':'back';
-    setStatus('ok','✅ الكاميرا جاهزة - تشوفها في المعاينة');
+    setStatus('ok','✅ الكاميرا جاهزة');
   }catch(err){
     camReady=false;
     setStatus('err','⚠️ لم يسمح بالكاميرا: '+err.message+'<br>افتح في Chrome واسمح بالكاميرا والميكروفون');
@@ -452,9 +457,21 @@ $('btnStart').addEventListener('click',async()=>{
   phase='countdown';
   try{
     ensureAudio(); await actx.resume();
-    if(mode==='upload'){
-      if(videoReady&&!img){ videoEl.muted=false; videoEl.volume=1; wireSources(); await videoEl.play(); videoEl.pause(); videoEl.currentTime=0; }
-      else if(img&&audioReady){ audioEl.muted=false; audioEl.volume=1; wireSources(); await audioEl.play(); audioEl.pause(); audioEl.currentTime=0; }
+    // --- إصلاح خاص برفع الفيديو: نجهز الفيديو قبل التسجيل حتى لا يبدأ بسواد ---
+    if(mode==='upload' && videoReady && !img){
+      setStatus('busy','⏳ جاري تجهيز الفيديو... يبدأ بالمحتوى مباشرة');
+      videoEl.loop=false; // لا تكرار في التسجيل النهائي
+      videoEl.muted=false; videoEl.volume=1; wireSources();
+      // نرجع للبداية الحقيقية وننتظر أول إطار
+      videoEl.currentTime=0.1;
+      await new Promise(res=>{ const h=()=>{ videoEl.removeEventListener('seeked',h); res(); }; videoEl.addEventListener('seeked',h); setTimeout(res,800); });
+      await videoEl.play().catch(()=>{});
+      // ننتظر 400ms حتى يظهر المحتوى فعلا في الكانفس
+      await sleep(400);
+      drawMain();
+      await sleep(150);
+    } else if(mode==='upload' && img && audioReady){
+      audioEl.muted=false; audioEl.volume=1; wireSources(); await audioEl.play(); audioEl.pause(); audioEl.currentTime=0;
     }
     master.gain.value=$('optSnd').checked?+$('vol').value:0;
     $('btnStart').classList.add('hid'); $('resSel').disabled=true;
@@ -476,6 +493,8 @@ $('btnStart').addEventListener('click',async()=>{
       stopTimer(); phase='idle'; isPaused=false;
       try{wake&&wake.release()}catch(e){} wake=null;
       resetButtons();
+      // بعد التسجيل: نرجع المعاينة تلعب من جديد
+      if(mode==='upload' && videoReady && !img){ try{ videoEl.loop=true; videoEl.muted=true; videoEl.currentTime=0.1; videoEl.play().catch(()=>{}); }catch(e){} }
       if(!chunks.length){ setStatus('err','⚠️ لم يتم التسجيل - حاول في Chrome'); return; }
       let blob=new Blob(chunks,{type:recMime||'video/webm'});
       let finalMime=recMime||'video/webm';
@@ -489,7 +508,7 @@ $('btnStart').addEventListener('click',async()=>{
     $('btnStop').classList.remove('hid');
     if(mode==='live') $('btnPause').classList.remove('hid');
     $('btnDownload').classList.add('hid');
-    setStatus('busy','🔴 جاري التسجيل... اضغط إيقاف عند الانتهاء');
+    setStatus('busy','🔴 جاري التسجيل... يبدأ بمحتوى الفيديو');
     const now=performance.now();
     beginMain(now);
   }catch(err){
