@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Aje ajmar - استوديو الفيديو V2</title>
+<title>Aje ajmar - V4 - معاينة صحيحة</title>
 <style>
 *{box-sizing:border-box}
-body{background:#021533;font-family:system-ui, Tahoma, Arial, sans-serif;padding:10px;color:#fff;margin:0}
+body{background:#021533;font-family:system-ui,Tahoma,Arial,sans-serif;padding:10px;color:#fff;margin:0}
 .box{max-width:900px;margin:auto}
 .card{background:#081a33;padding:14px;border-radius:14px;border:1px solid #164a6b;margin-bottom:10px}
 h3{color:#00e5ff;margin:8px 0}
@@ -38,7 +38,6 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 </head>
 <body>
 <div class="box">
-
 <div class="prev">
 <canvas id="c" width="720" height="720"></canvas>
 <div id="debug" style="text-align:center;font-size:12px;color:#ffc107;margin-top:4px">بانتظار المادة...</div>
@@ -58,7 +57,7 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 <video id="realVideo" playsinline controls muted></video>
 <label>أو صورة (بدل الفيديو)</label>
 <input type="file" id="imgUp" accept="image/*">
-<label>صوت (اختياري - لدمجه مع الصورة)</label>
+<label>صوت (اختياري)</label>
 <input type="file" id="audioUp" accept="audio/*">
 <audio id="realAudio" controls></audio>
 <label>مدة الصورة إن لم يوجد صوت: <span id="imgDurV">15</span> ث</label>
@@ -79,8 +78,8 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 </div>
 
 <div class="card">
-<h3>⚙️ الخبر والهوية (للقسمين)</h3>
-<label>نص الخبر (السطر الأول أبيض والباقي أزرق - شفاف)</label>
+<h3>⚙️ الخبر والهوية - شفاف وذكي</h3>
+<label>نص الخبر - سطرين / ثلاثة - شفاف فوق الفيديو</label>
 <input type="text" id="fullText" value="رئيس الجمهورية يتوجه إلى تركيا ويودع من قبل وزير الداخلية" maxlength="110">
 <div class="row">
 <div><label>اسم الصفحة (في النهاية فقط)</label><input type="text" id="pageName" value="أجه آجمار"></div>
@@ -90,14 +89,14 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 <input type="file" id="logoUp" accept="image/*">
 <label>📐 جودة الإخراج</label>
 <select id="resSel">
-<option value="720">720 - أسرع وأثبت (مُوصى به للهاتف)</option>
-<option value="1080">1080 - أعلى جودة (يحتاج هاتفًا قويًا)</option>
+<option value="720">720 - أسرع وأثبت</option>
+<option value="1080">1080 - أعلى جودة</option>
 </select>
 <label>🔊 قوة الصوت: <span id="volVal">3.0×</span></label>
 <input type="range" id="vol" min="1" max="8" step="0.5" value="3">
 <div class="chk"><input type="checkbox" id="optSnd" checked><span>تضمين الصوت</span></div>
 <div class="chk"><input type="checkbox" id="optCards" checked><span>بطاقة شعار في النهاية فقط ✅</span></div>
-<div class="chk"><input type="checkbox" id="optHook" checked><span>🔥 تأثير جذب - زوم + شريط تقدم حتى النهاية</span></div>
+<div class="chk"><input type="checkbox" id="optHook" checked><span>🔥 جذب - زوم ذكي + شريط تقدم</span></div>
 </div>
 
 <div class="card">
@@ -108,339 +107,324 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 <button class="b3 hid" id="btnStop">⏹️ إيقاف وختم</button>
 </div>
 <button class="b1 hid" id="btnDownload">⬇️ تحميل الفيديو</button>
-<div class="note">لا تغلق الصفحة ولا تبدّل التطبيق أثناء التسجيل. يعمل بدون إنترنت.</div>
+<div class="note">يعمل بدون إنترنت. اللي تشوفه في المعاينة هو اللي يخرج في الفيديو.</div>
 </div>
-
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const W=1600,CY='#00e5ff',IX=10,IY=10,IW=1580,IH=1118;
+const W=1600, CY='#00e5ff';
 const OUTRO=2.6;
-let CW=720,S=CW/W;
-const cv=$('c'),mctx=cv.getContext('2d',{alpha:false});
-const sc=document.createElement('canvas');sc.width=sc.height=CW;
-const sctx=sc.getContext('2d');
-let x=mctx;
-const videoEl=$('realVideo'),audioEl=$('realAudio'),camEl=$('realCam'),statusEl=$('status'),timerEl=$('timer');
+let CW=720, S=CW/W;
+const cv=$('c'), x=cv.getContext('2d',{alpha:false});
+const videoEl=$('realVideo'), audioEl=$('realAudio'), camEl=$('realCam'), statusEl=$('status'), timerEl=$('timer');
 
-let mode='upload',img=null,logoImg=null,dirty=true;
-let videoReady=false,audioReady=false;
-let camStream=null,camReady=false,facing='user',camZoom=1;
-let phase='idle',phaseT0=0,mainT0=0,cdVal=0,isPaused=false;
-let recorder=null,chunks=[],stream=null,recMime='',timerInt=null,startTime=0,pausedTotal=0,pauseStart=0,lastDraw=0;
-let lastVT=0,lastVTime=0,wake=null;
+let mode='upload', img=null, logoImg=null;
+let videoReady=false, audioReady=false;
+let camStream=null, camReady=false, facing='user', camZoom=1;
+let phase='idle', phaseT0=0, mainT0=0, cdVal=0, isPaused=false;
+let recorder=null, chunks=[], stream=null, recMime='', timerInt=null, startTime=0, pausedTotal=0, pauseStart=0, lastDraw=0;
+let lastVT=0, lastVTime=0, wake=null;
+let actx=null, master=null, dest=null, vidSrc=null, audSrc=null, camSrc=null;
 
-let actx=null,master=null,dest=null,vidSrc=null,audSrc=null,camSrc=null;
 function ensureAudio(){
-  if(actx)return;
+  if(actx) return;
   actx=new(window.AudioContext||window.webkitAudioContext)();
   dest=actx.createMediaStreamDestination();
-  master=actx.createGain();master.gain.value=+$('vol').value;
+  master=actx.createGain(); master.gain.value=+$('vol').value;
   const comp=actx.createDynamicsCompressor();
-  comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
-  master.connect(comp);comp.connect(dest);
+  comp.threshold.value=-18; comp.knee.value=20; comp.ratio.value=6; comp.attack.value=.003; comp.release.value=.2;
+  master.connect(comp); comp.connect(dest);
 }
 function wireSources(){
-  if(mode==='upload'&&videoReady&&!img&&!vidSrc){
-    vidSrc=actx.createMediaElementSource(videoEl);vidSrc.connect(master);vidSrc.connect(actx.destination);
-  }
-  if(mode==='upload'&&img&&audioReady&&!audSrc){
-    audSrc=actx.createMediaElementSource(audioEl);audSrc.connect(master);audSrc.connect(actx.destination);
-  }
+  if(mode==='upload'&&videoReady&&!img&&!vidSrc){ vidSrc=actx.createMediaElementSource(videoEl); vidSrc.connect(master); vidSrc.connect(actx.destination); }
+  if(mode==='upload'&&img&&audioReady&&!audSrc){ audSrc=actx.createMediaElementSource(audioEl); audSrc.connect(master); audSrc.connect(actx.destination); }
   master.gain.value=$('optSnd').checked?+$('vol').value:0;
 }
 function chime(){
-  if(!actx)return;
-  const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
-  o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(1300,t+.55);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+1);
-  o.connect(g);g.connect(dest);g.connect(actx.destination);o.start(t);o.stop(t+1.05);
+  if(!actx) return;
+  const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(380,t); o.frequency.exponentialRampToValueAtTime(1300,t+.55);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.1); g.gain.exponentialRampToValueAtTime(.0001,t+1);
+  o.connect(g); g.connect(dest); g.connect(actx.destination); o.start(t); o.stop(t+1.05);
 }
-$('vol').addEventListener('input',e=>{
-  $('volVal').textContent=(+e.target.value).toFixed(1)+'×';
-  if(master&&$('optSnd').checked)master.gain.value=+e.target.value;
-});
+$('vol').addEventListener('input',e=>{ $('volVal').textContent=(+e.target.value).toFixed(1)+'×'; if(master&&$('optSnd').checked) master.gain.value=+e.target.value; });
 
-function setStatus(cls,msg){statusEl.className='status '+cls;statusEl.innerHTML=msg}
+function setStatus(cls,msg){ statusEl.className='status '+cls; statusEl.innerHTML=msg; }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
-function setRes(n){CW=n;S=CW/W;cv.width=cv.height=CW;sc.width=sc.height=CW;dirty=true}
-$('resSel').addEventListener('change',e=>{if(phase!=='idle'){e.target.value=String(CW);return}setRes(parseInt(e.target.value))});
-function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath()}
-function glow(c,b){x.shadowColor=c;x.shadowBlur=b}
-function noGlow(){x.shadowBlur=0;x.shadowColor='transparent'}
+function setRes(n){ CW=n; S=CW/W; cv.width=cv.height=CW; }
+$('resSel').addEventListener('change',e=>{ if(phase!=='idle'){e.target.value=String(CW);return} setRes(parseInt(e.target.value)) });
+
+function rr(a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.lineTo(a+w-r,b); x.quadraticCurveTo(a+w,b,a+w,b+r); x.lineTo(a+w,b+h-r); x.quadraticCurveTo(a+w,b+h,a+w-r,b+h); x.lineTo(a+r,b+h); x.quadraticCurveTo(a,b+h,a,b+h-r); x.lineTo(a,b+r); x.quadraticCurveTo(a,b,a+r,b); x.closePath(); }
+function glow(c,b){ x.shadowColor=c; x.shadowBlur=b; }
+function noGlow(){ x.shadowBlur=0; x.shadowColor='transparent'; }
 
 function person(cx,cy,s){
-  let g=x.createLinearGradient(0,cy-s/2,0,cy+s/2);g.addColorStop(0,'#35e0ff');g.addColorStop(1,'#00a9e8');
+  let g=x.createLinearGradient(0,cy-s/2,0,cy+s/2); g.addColorStop(0,'#35e0ff'); g.addColorStop(1,'#00a9e8');
   x.fillStyle=g;
-  x.beginPath();x.arc(cx,cy-s*0.2,s*0.26,0,Math.PI*2);x.fill();
-  x.beginPath();x.moveTo(cx-s*0.5,cy+s*0.5);
+  x.beginPath(); x.arc(cx,cy-s*0.2,s*0.26,0,Math.PI*2); x.fill();
+  x.beginPath(); x.moveTo(cx-s*0.5,cy+s*0.5);
   x.bezierCurveTo(cx-s*0.5,cy+s*0.12,cx-s*0.3,cy+s*0.1,cx,cy+s*0.1);
   x.bezierCurveTo(cx+s*0.3,cy+s*0.1,cx+s*0.5,cy+s*0.12,cx+s*0.5,cy+s*0.5);
-  x.closePath();x.fill();
+  x.closePath(); x.fill();
 }
 function logoCircle(cx,cy,s){
   const r=s/2;
-  x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle='#04122a';x.fill();x.clip();
-  if(logoImg){const m=Math.min(logoImg.width,logoImg.height);x.drawImage(logoImg,(logoImg.width-m)/2,(logoImg.height-m)/2,m,m,cx-r,cy-r,s,s)}
+  x.save(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.fillStyle='#04122a'; x.fill(); x.clip();
+  if(logoImg){ const m=Math.min(logoImg.width,logoImg.height); x.drawImage(logoImg,(logoImg.width-m)/2,(logoImg.height-m)/2,m,m,cx-r,cy-r,s,s); }
   else person(cx,cy+r*.1,s*.9);
   x.restore();
-  x.save();noGlow();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=CY;x.lineWidth=Math.max(3,s*.035);x.stroke();x.restore();
+  x.save(); noGlow(); x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.strokeStyle=CY; x.lineWidth=Math.max(3,s*.035); x.stroke(); x.restore();
 }
-function logoTopRight(){logoCircle(W-85,85,130)}
-
 function icon(k,cx,cy,r){
-  r=r||35;
-  x.save();x.translate(cx,cy);x.scale(r/35,r/35);
-  x.beginPath();x.arc(0,0,35,0,Math.PI*2);x.fillStyle='rgba(0,0,0,0.35)';x.fill();
-  x.save();glow(CY,10);x.strokeStyle=CY;x.lineWidth=3;x.stroke();x.restore();
-  x.fillStyle='#fff';x.strokeStyle='#fff';x.lineCap='round';x.lineJoin='round';
-  if(k==='fb'){x.font='900 50px system-ui, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText('f',2,6)}
-  if(k==='ig'){x.lineWidth=3.5;rr(-16,-16,32,32,9);x.stroke();x.beginPath();x.arc(0,0,7.5,0,Math.PI*2);x.stroke();x.beginPath();x.arc(10,-10,2.4,0,Math.PI*2);x.fill()}
-  if(k==='yt'){rr(-21,-15,42,30,9);x.fill();x.fillStyle='#0a3a5e';x.beginPath();x.moveTo(-6,-8);x.lineTo(9,0);x.lineTo(-6,8);x.closePath();x.fill()}
-  if(k==='tt'){
-    const n=(dx,c)=>{x.strokeStyle=c;x.lineWidth=5.5;x.beginPath();x.moveTo(4+dx,-17);x.lineTo(4+dx,8);x.stroke();x.beginPath();x.arc(-3+dx,9,7.5,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(4+dx,-17);x.quadraticCurveTo(6+dx,-8,16+dx,-8);x.stroke()};
-    n(-2,CY);n(0,'#fff');
-  }
+  r=r||32;
+  x.save(); x.translate(cx,cy); x.scale(r/35,r/35);
+  x.beginPath(); x.arc(0,0,35,0,Math.PI*2); x.fillStyle='rgba(0,0,0,0.35)'; x.fill();
+  x.save(); glow(CY,8); x.strokeStyle=CY; x.lineWidth=3; x.stroke(); x.restore();
+  x.fillStyle='#fff'; x.strokeStyle='#fff'; x.lineCap='round'; x.lineJoin='round';
+  if(k==='fb'){ x.font='900 50px system-ui, Arial, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.direction='ltr'; x.fillText('f',2,6); }
+  if(k==='ig'){ x.lineWidth=3.5; rr(-16,-16,32,32,9); x.stroke(); x.beginPath(); x.arc(0,0,7.5,0,Math.PI*2); x.stroke(); x.beginPath(); x.arc(10,-10,2.4,0,Math.PI*2); x.fill(); }
+  if(k==='yt'){ rr(-21,-15,42,30,9); x.fill(); x.fillStyle='#0a3a5e'; x.beginPath(); x.moveTo(-6,-8); x.lineTo(9,0); x.lineTo(-6,8); x.closePath(); x.fill(); }
+  if(k==='tt'){ const n=(dx,c)=>{ x.strokeStyle=c; x.lineWidth=5.5; x.beginPath(); x.moveTo(4+dx,-17); x.lineTo(4+dx,8); x.stroke(); x.beginPath(); x.arc(-3+dx,9,7.5,0,Math.PI*2); x.stroke(); x.beginPath(); x.moveTo(4+dx,-17); x.quadraticCurveTo(6+dx,-8,16+dx,-8); x.stroke(); }; n(-2,CY); n(0,'#fff'); }
   x.restore();
 }
 function wrap(text,maxW,fs){
   x.font='900 '+fs+'px system-ui, Tahoma, Arial, sans-serif';
-  let words=text.split(/\s+/).filter(Boolean),lines=[],cur='';
-  for(let w of words){let t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}
-  if(cur)lines.push(cur);return lines;
+  let words=text.split(/\s+/).filter(Boolean), lines=[], cur='';
+  for(let w of words){ let t=cur?cur+' '+w:w; if(x.measureText(t).width>maxW&&cur){ lines.push(cur); cur=w; } else cur=t; }
+  if(cur) lines.push(cur); return lines;
 }
 
-/* ---------- الطبقة الثابتة - شريط خبر شفاف 100% ---------- */
-function renderStatic(){
-  x=sctx;x.setTransform(S,0,0,S,0,0);x.clearRect(0,0,W,W);
-  x.fillStyle='#000';x.fillRect(0,0,W,W);
-  // لا خلفية للخبر - شفاف تماما، فقط النص
-  let nx=28,ny=1132,nw=1544,nh=313;
-  let h1=$('fullText').value.slice(0,110).trim(),fs=92,lines=[];
-  if(h1){
-    for(fs=92;fs>=56;fs-=4){lines=wrap(h1,1380,fs);if(lines.length<=2)break}
-    if(lines.length>3)lines=lines.slice(0,3);
-    let lh=fs*1.28,top=ny+(nh-lines.length*lh)/2+lh/2+4;
-    x.font='900 '+fs+'px system-ui, Tahoma, Arial, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
-    lines.forEach((l,i)=>{
-      x.save();
-      // ظل فقط لقراءة النص فوق الفيديو، بدون أي صندوق مظلم
-      x.shadowColor='rgba(0,0,0,0.85)';x.shadowBlur=14;x.shadowOffsetY=4;
-      if(i==0){x.fillStyle='#ffffff'}
-      else{x.fillStyle='#35dcff'}
-      x.fillText(l,W/2,top+i*lh);x.restore();
-    });
-  }
-  // الشريط السفلي شفاف - فقط أيقونات وهاتف بظل
-  let cy=1520;
-  x.save();x.shadowColor='rgba(0,0,0,0.8)';x.shadowBlur=10;
-  icon('fb',187,cy);icon('ig',289,cy);icon('yt',390,cy);icon('tt',490,cy);
-  x.font='900 46px system-ui, Tahoma, Arial, sans-serif';x.direction='ltr';x.textAlign='center';x.textBaseline='middle';
-  x.fillStyle='#ffffff';x.fillText($('phoneText').value||'26361821',1390,cy+2);
+// رسم الفيديو يغطي الشاشة كاملة
+function coverFull(src,vw,vh,zoom){
+  const va=vw/vh, ta=1;
+  let sw=vw, sh=vh, sx=0, sy=0;
+  if(va>ta){ sw=vh*ta; sx=(vw-sw)/2; } else { sh=vw/ta; sy=(vh-sh)/2; }
+  if(zoom>1){ sx+=sw*(1-1/zoom)/2; sy+=sh*(1-1/zoom)/2; sw/=zoom; sh/=zoom; }
+  try{ x.drawImage(src,sx,sy,sw,sh,0,0,W,W); }catch(e){}
+}
+
+// رسم الخبر الشفاف فقط - بدون أي صندوق
+function drawNews(){
+  let h1=$('fullText').value.slice(0,110).trim();
+  if(!h1) return;
+  let fs=64, lines=[];
+  for(fs=68; fs>=48; fs-=4){ lines=wrap(h1,1360,fs); if(lines.length<=3) break; }
+  if(lines.length>3) lines=lines.slice(0,3);
+  let lh=fs*1.30;
+  let bottomY=1410;
+  let top=bottomY - lines.length*lh + lh/2;
+  x.font='900 '+fs+'px system-ui, Tahoma, Arial, sans-serif';
+  x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle';
+  lines.forEach((l,i)=>{
+    x.save();
+    x.shadowColor='rgba(0,0,0,0.9)'; x.shadowBlur=16; x.shadowOffsetY=4;
+    x.fillStyle = i===0 ? '#ffffff' : '#35dcff';
+    x.fillText(l, W/2, top + i*lh);
+    x.restore();
+  });
+  // تدرج خفيف جدا أسفل النص فقط للقراءة، بدون شريط أسود
+  // لا نرسم أي مستطيل - فقط النص
+}
+
+function drawBottom(){
+  let cy=1535;
+  x.save(); x.shadowColor='rgba(0,0,0,0.85)'; x.shadowBlur=10;
+  icon('fb',180,cy,30); icon('ig',275,cy,30); icon('yt',370,cy,30); icon('tt',465,cy,30);
+  x.font='900 42px system-ui, Tahoma, Arial, sans-serif'; x.direction='ltr'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillStyle='#fff'; x.fillText($('phoneText').value||'26361821', 1390, cy+2);
   x.restore();
-  x.setTransform(1,0,0,1,0,0);x=mctx;
 }
 
-/* ---------- بطاقة النهاية فقط ---------- */
-function card(tp,dur,kind){
-  x=mctx;x.setTransform(S,0,0,S,0,0);
-  let g=x.createLinearGradient(0,0,0,W);g.addColorStop(0,'#08285a');g.addColorStop(1,'#010712');
-  x.fillStyle=g;x.fillRect(0,0,W,W);
-  const e=ease(tp/.8),cx=W/2,cy=W*.34,R=W*.17;
-  const rg=x.createRadialGradient(cx,cy,R*.3,cx,cy,R*2.4);rg.addColorStop(0,'rgba(0,229,255,.27)');rg.addColorStop(1,'rgba(0,229,255,0)');
-  x.fillStyle=rg;x.fillRect(0,0,W,W);
-  x.save();x.globalAlpha=e;
-  x.setLineDash([R*.25,R*.12]);x.lineDashOffset=-tp*70;x.strokeStyle=CY;x.lineWidth=4;
-  x.beginPath();x.arc(cx,cy,R*(1.18+.02*Math.sin(tp*4)),0,Math.PI*2);x.stroke();x.setLineDash([]);
+function cardOutro(tp,dur){
+  x.setTransform(S,0,0,S,0,0);
+  let g=x.createLinearGradient(0,0,0,W); g.addColorStop(0,'#08285a'); g.addColorStop(1,'#010712');
+  x.fillStyle=g; x.fillRect(0,0,W,W);
+  const e=ease(tp/.8), cx=W/2, cy=W*.34, R=W*.17;
+  const rg=x.createRadialGradient(cx,cy,R*.3,cx,cy,R*2.4); rg.addColorStop(0,'rgba(0,229,255,.27)'); rg.addColorStop(1,'rgba(0,229,255,0)');
+  x.fillStyle=rg; x.fillRect(0,0,W,W);
+  x.save(); x.globalAlpha=e;
+  x.setLineDash([R*.25,R*.12]); x.lineDashOffset=-tp*70; x.strokeStyle=CY; x.lineWidth=4;
+  x.beginPath(); x.arc(cx,cy,R*(1.18+.02*Math.sin(tp*4)),0,Math.PI*2); x.stroke(); x.setLineDash([]);
   logoCircle(cx,cy,R*2*(.7+.3*e));
-  x.textAlign='center';x.textBaseline='middle';x.direction='rtl';
+  x.textAlign='center'; x.textBaseline='middle'; x.direction='rtl';
   x.font='900 '+Math.round(W*.09*(.9+.1*e))+'px system-ui, Tahoma, Arial, sans-serif';
-  x.save();glow(CY,18);x.fillStyle='#fff';x.fillText($('pageName').value||'',cx,cy+R*1.55);x.restore();
-  x.fillStyle=CY;x.font='900 '+Math.round(W*.047)+'px system-ui, Tahoma, Arial, sans-serif';
+  x.save(); glow(CY,18); x.fillStyle='#fff'; x.fillText($('pageName').value||'',cx,cy+R*1.55); x.restore();
+  x.fillStyle=CY; x.font='900 '+Math.round(W*.047)+'px system-ui, Tahoma, Arial, sans-serif';
   x.fillText('شكرًا لمتابعتكم',cx,cy+R*1.55+W*.1);
-  const ky=W*.86,rad=W*.045;
+  const ky=W*.86, rad=W*.045;
   ['fb','ig','yt','tt'].forEach((k,i)=>icon(k,cx-rad*3.3+i*rad*2.2,ky,rad));
-  x.fillStyle='#35dcff';x.direction='ltr';x.font='900 '+Math.round(W*.05)+'px system-ui, Tahoma, Arial, sans-serif';
+  x.fillStyle='#35dcff'; x.direction='ltr'; x.font='900 '+Math.round(W*.05)+'px system-ui, Tahoma, Arial, sans-serif';
   x.fillText($('phoneText').value||'',cx,ky+rad*1.9);
   x.restore();
   const a=Math.min(1,tp/.35,(dur-tp)/.35);
-  if(a<1){x.fillStyle='rgba(0,0,0,'+(1-Math.max(0,a))+')';x.fillRect(0,0,W,W)}
+  if(a<1){ x.fillStyle='rgba(0,0,0,'+(1-Math.max(0,a))+')'; x.fillRect(0,0,W,W); }
   x.setTransform(1,0,0,1,0,0);
 }
 
-function coverDraw(src,vw,vh,zoom){
-  const va=vw/vh,ta=IW/IH;
-  let sw=vw,sh=vh,sx=0,sy=0;
-  if(va>ta){sw=vh*ta;sx=(vw-sw)/2}else{sh=vw/ta;sy=(vh-sh)/2}
-  if(zoom>1){sx+=sw*(1-1/zoom)/2;sy+=sh*(1-1/zoom)/2;sw/=zoom;sh/=zoom}
-  x.save();x.beginPath();x.rect(IX,IY,IW,IH);x.clip();
-  try{x.drawImage(src,sx,sy,sw,sh,IX,IY,IW,IH)}catch(e){}
-  x.restore();
-}
 function drawMain(){
-  x=mctx;x.setTransform(1,0,0,1,0,0);x.drawImage(sc,0,0);
+  // إصلاح المعاينة: نرسم مباشرة على نفس الكانفس، بلا طبقات
   x.setTransform(S,0,0,S,0,0);
+  x.fillStyle='#000'; x.fillRect(0,0,W,W);
   let drew=false;
-  // تأثير الجذب: زوم خفيف أول 3 ثواني
   let hookZoom=1;
   if($('optHook').checked && phase==='main'){
     let t=(performance.now()-mainT0)/1000;
-    if(t<3) hookZoom=1+0.08*(t/3);
-    else hookZoom=1.08;
+    hookZoom = t<3 ? 1+0.08*(t/3) : 1.08;
   }
   if(mode==='upload'){
-    if(img){coverDraw(img,img.naturalWidth,img.naturalHeight,hookZoom);drew=true}
-    else if(videoReady&&videoEl.readyState>=2&&videoEl.videoWidth>0){
-      coverDraw(videoEl,videoEl.videoWidth,videoEl.videoHeight,hookZoom);drew=true;
+    if(img){ coverFull(img, img.naturalWidth, img.naturalHeight, hookZoom); drew=true; }
+    else if(videoReady && videoEl.readyState>=2 && videoEl.videoWidth>0){
+      coverFull(videoEl, videoEl.videoWidth, videoEl.videoHeight, hookZoom); drew=true;
       $('debug').textContent='الفيديو: '+videoEl.currentTime.toFixed(1)+' / '+(videoEl.duration||0).toFixed(1)+' ث';
+    } else if(videoReady){
+      // الفيديو موجود لكن لم يجهز بعد - نطلب تشغيل خفيف للمعاينة
+      $('debug').textContent='جاري تحميل الفيديو للمعاينة... اضغط تشغيل في الفيديو الأصلي';
     }
-  }else if(camReady&&camEl.readyState>=2&&camEl.videoWidth>0){
-    if(camEl.paused)camEl.play().catch(()=>{});
-    coverDraw(camEl,camEl.videoWidth,camEl.videoHeight,camZoom*hookZoom);drew=true;
-    $('debug').textContent=phase==='main'?'🔴 يصور الآن ✅':'الكاميرا تعمل ✅';
+  } else if(camReady && camEl.readyState>=2 && camEl.videoWidth>0){
+    if(camEl.paused) camEl.play().catch(()=>{});
+    coverFull(camEl, camEl.videoWidth, camEl.videoHeight, camZoom*hookZoom); drew=true;
+    $('debug').textContent = phase==='main' ? '🔴 يصور الآن ✅' : 'الكاميرا تعمل ✅';
   }
   if(!drew){
-    // شاشة سوداء فقط، بدون أي نص "ارفع فيديو"
-    x.fillStyle='#000';x.fillRect(IX,IY,IW,IH);
+    // في المعاينة قبل الرفع: أسود فقط، بدون نص يظهر في التسجيل
+    x.fillStyle='#000'; x.fillRect(0,0,W,W);
+    // نص المعاينة فقط في الصفحة، ليس في الفيديو - نرسمه خفيفا في المعاينة فقط عندما لا نسجل
+    if(phase==='idle'){
+      x.fillStyle='rgba(255,255,255,0.35)'; x.font='900 44px system-ui, Tahoma, Arial, sans-serif'; x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle';
+      x.fillText('المعاينة هنا - ارفع فيديو لتراه', 800, 760);
+    }
   }
-  // شريط تقدم رقيق للاحتفاظ بالمشاهد
+  if(drew || phase==='main'){
+    drawNews();
+    drawBottom();
+    // شعار صغير أعلى اليمين
+    logoCircle(W-85, 85, 130);
+  }
+  // شريط تقدم رقيق
   if($('optHook').checked && phase==='main' && mode==='upload' && videoReady && videoEl.duration){
     let p=videoEl.currentTime/videoEl.duration;
-    x.fillStyle='rgba(255,255,255,0.25)';x.fillRect(IX,IY+IH-8,IW,8);
-    x.fillStyle=CY;x.fillRect(IX,IY+IH-8,IW*p,8);
+    x.fillStyle='rgba(255,255,255,0.25)'; x.fillRect(0, W-6, W, 6);
+    x.fillStyle=CY; x.fillRect(0, W-6, W*p, 6);
   }
   if(isPaused){
-    x.save();x.fillStyle='rgba(0,0,0,.55)';x.fillRect(IX,IY,IW,IH);x.restore();
-    x.fillStyle='#ffc107';x.font='900 90px system-ui, Tahoma, Arial, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.fillText('⏸️ إيقاف مؤقت',800,570);
+    x.save(); x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,0,W,W); x.restore();
+    x.fillStyle='#ffc107'; x.font='900 90px system-ui, Tahoma, Arial, sans-serif'; x.direction='rtl'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('⏸️ إيقاف مؤقت',800,570);
   }
   if(cdVal>0){
-    x.fillStyle='rgba(0,0,0,.5)';x.fillRect(IX,IY,IW,IH);
-    x.fillStyle='#fff';x.font='900 360px system-ui, Tahoma, Arial, sans-serif';x.direction='ltr';x.textAlign='center';x.textBaseline='middle';x.fillText(cdVal,800,570);
+    x.fillStyle='rgba(0,0,0,.5)'; x.fillRect(0,0,W,W);
+    x.fillStyle='#fff'; x.font='900 360px system-ui, Tahoma, Arial, sans-serif'; x.direction='ltr'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(cdVal,800,570);
   }
-  logoTopRight();
   x.setTransform(1,0,0,1,0,0);
 }
 
-function mainDur(){
-  if(mode==='upload'){
-    if(img)return audioReady&&isFinite(audioEl.duration)?audioEl.duration:+$('imgDur').value;
-    return videoEl.duration||0;
-  }
-  return 0;
-}
 function beginMain(now){
-  phase='main';mainT0=now;lastVT=0;lastVTime=now;
+  phase='main'; mainT0=now; lastVT=0; lastVTime=now;
   if(mode==='upload'){
-    if(videoReady&&!img){videoEl.currentTime=0;videoEl.muted=false;videoEl.volume=1;videoEl.play().catch(()=>{})}
-    else if(img&&audioReady){audioEl.currentTime=0;audioEl.muted=false;audioEl.volume=1;audioEl.play().catch(()=>{})}
+    if(videoReady&&!img){ videoEl.currentTime=0; videoEl.muted=false; videoEl.volume=1; videoEl.play().catch(()=>{}); }
+    else if(img&&audioReady){ audioEl.currentTime=0; audioEl.muted=false; audioEl.volume=1; audioEl.play().catch(()=>{}); }
   }
 }
 function beginOutro(now){
-  if(phase!=='main')return;
-  if(isPaused){isPaused=false;try{recorder.resume()}catch(e){}}
-  try{videoEl.pause();audioEl.pause()}catch(e){}
-  if($('optCards').checked){phase='outro';phaseT0=now;chime()}
+  if(phase!=='main') return;
+  if(isPaused){ isPaused=false; try{recorder.resume()}catch(e){} }
+  try{ videoEl.pause(); audioEl.pause(); }catch(e){}
+  if($('optCards').checked){ phase='outro'; phaseT0=now; chime(); }
   else finish();
 }
 function finish(){
   phase='finishing';
-  setStatus('busy','⏳ جاري تجهيز الفيديو... انتظر قليلاً');
-  try{if(recorder&&recorder.state!=='inactive')recorder.stop()}catch(e){}
+  setStatus('busy','⏳ جاري تجهيز الفيديو...');
+  try{ if(recorder&&recorder.state!=='inactive') recorder.stop(); }catch(e){}
 }
 function render(now){
-  if(dirty){dirty=false;$('fullText').value=$('fullText').value.slice(0,110);renderStatic()}
   if(phase==='outro'){
-    const tp=(now-phaseT0)/1000;card(tp,OUTRO,'outro');
-    if(tp>=OUTRO)finish();return;
+    const tp=(now-phaseT0)/1000; cardOutro(tp, OUTRO);
+    if(tp>=OUTRO) finish(); return;
   }
-  if(phase==='finishing')return;
+  if(phase==='finishing') return;
   drawMain();
   if(phase==='main'&&mode==='upload'){
     if(videoReady&&!img){
-      const t=videoEl.currentTime,d=videoEl.duration;
-      if(Math.abs(t-lastVT)>0.05){lastVT=t;lastVTime=now}
-      else if(!videoEl.ended&&now-lastVTime>10000)beginOutro(now);
-      if(videoEl.ended||(d&&t>=d-.15))beginOutro(now);
-    }else if(img){
-      if(audioReady){
-        if(audioEl.ended||(audioEl.duration&&audioEl.currentTime>=audioEl.duration-.15))beginOutro(now);
-      }else if((now-mainT0)/1000>=+$('imgDur').value)beginOutro(now);
+      const t=videoEl.currentTime, d=videoEl.duration;
+      if(Math.abs(t-lastVT)>0.05){ lastVT=t; lastVTime=now; }
+      else if(!videoEl.ended&&now-lastVTime>10000) beginOutro(now);
+      if(videoEl.ended||(d&&t>=d-.15)) beginOutro(now);
+    } else if(img){
+      if(audioReady){ if(audioEl.ended||(audioEl.duration&&audioEl.currentTime>=audioEl.duration-.15)) beginOutro(now); }
+      else if((now-mainT0)/1000>=+$('imgDur').value) beginOutro(now);
     }
   }
 }
 function loop(ts){
   requestAnimationFrame(loop);
-  if(ts-lastDraw<40)return;lastDraw=ts;
+  if(ts-lastDraw<40) return; lastDraw=ts;
   render(performance.now());
-  if(phase!=='idle'&&!isPaused&&stream){const tr=stream.getVideoTracks()[0];if(tr&&tr.requestFrame)tr.requestFrame()}
+  if(phase!=='idle'&&!isPaused&&stream){ const tr=stream.getVideoTracks()[0]; if(tr&&tr.requestFrame) tr.requestFrame(); }
 }
 requestAnimationFrame(loop);
-['fullText','phoneText'].forEach(id=>$(id).addEventListener('input',()=>dirty=true));
 
 function startTimer(){
-  startTime=Date.now();pausedTotal=0;timerEl.classList.add('show');
+  startTime=Date.now(); pausedTotal=0; timerEl.classList.add('show');
   timerInt=setInterval(()=>{
-    if(isPaused)return;
+    if(isPaused) return;
     const s=Math.floor((Date.now()-startTime-pausedTotal)/1000);
     timerEl.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   },500);
 }
-function stopTimer(){clearInterval(timerInt);timerEl.classList.remove('show')}
+function stopTimer(){ clearInterval(timerInt); timerEl.classList.remove('show'); }
 
 function setMode(m){
-  if(phase!=='idle')return;
+  if(phase!=='idle') return;
   mode=m;
   $('tabUp').classList.toggle('on',m==='upload');
   $('tabLive').classList.toggle('on',m==='live');
   $('paneUp').classList.toggle('on',m==='upload');
   $('paneLive').classList.toggle('on',m==='live');
-  if(m==='upload')stopCam();else{try{videoEl.pause()}catch(e){}}
+  if(m==='upload') stopCam(); else { try{videoEl.pause()}catch(e){} }
   $('debug').textContent='';
 }
 $('tabUp').onclick=()=>setMode('upload');
 $('tabLive').onclick=()=>setMode('live');
 
-$('logoUp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{logoImg=im;dirty=true};im.src=URL.createObjectURL(f)});
+$('logoUp').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ logoImg=im; }; im.src=URL.createObjectURL(f); });
 $('videoUp').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
-  img=null;videoReady=false;
-  videoEl.src=URL.createObjectURL(f);videoEl.load();
-  videoEl.onloadedmetadata=()=>{videoReady=true;videoEl.currentTime=0;setStatus('ok','✅ تم رفع الفيديو - اضغط بدء التسجيل')};
+  const f=e.target.files[0]; if(!f) return;
+  img=null; videoReady=false;
+  videoEl.src=URL.createObjectURL(f); videoEl.load();
+  videoEl.onloadedmetadata=()=>{ videoReady=true; videoEl.currentTime=0; videoEl.muted=true; videoEl.play().then(()=>{ videoEl.pause(); }).catch(()=>{}); setStatus('ok','✅ تم رفع الفيديو - تشوفو دابا في المعاينة - اضغط بدء التسجيل'); };
+  videoEl.oncanplay=()=>{ videoReady=true; };
 });
 $('imgUp').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
+  const f=e.target.files[0]; if(!f) return;
   const im=new Image();
-  im.onload=()=>{img=im;videoReady=false;try{videoEl.pause()}catch(e){}setStatus('ok','✅ تم رفع الصورة - اضغط بدء التسجيل')};
+  im.onload=()=>{ img=im; videoReady=false; try{videoEl.pause()}catch(e){} setStatus('ok','✅ تم رفع الصورة - تشوفها في المعاينة'); };
   im.src=URL.createObjectURL(f);
 });
 $('audioUp').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
-  audioReady=false;audioEl.src=URL.createObjectURL(f);audioEl.load();
-  audioEl.onloadedmetadata=()=>{audioReady=true;audioEl.style.display='block'};
+  const f=e.target.files[0]; if(!f) return;
+  audioReady=false; audioEl.src=URL.createObjectURL(f); audioEl.load();
+  audioEl.onloadedmetadata=()=>{ audioReady=true; audioEl.style.display='block'; };
 });
 $('imgDur').addEventListener('input',e=>$('imgDurV').textContent=e.target.value);
 
 function stopCam(){
-  if(camStream)camStream.getTracks().forEach(t=>t.stop());
-  camStream=null;camReady=false;camEl.srcObject=null;
-  if(camSrc){try{camSrc.disconnect()}catch(e){}camSrc=null}
+  if(camStream) camStream.getTracks().forEach(t=>t.stop());
+  camStream=null; camReady=false; camEl.srcObject=null;
+  if(camSrc){ try{camSrc.disconnect()}catch(e){} camSrc=null; }
 }
 async function startCam(f){
   try{
     stopCam();
     setStatus('busy','⏳ جاري تشغيل الكاميرا...');
     ensureAudio();
-    camStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:f,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:25,max:30}},
-      audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}
-    });
-    camEl.srcObject=camStream;camEl.muted=true;await camEl.play();
-    try{if(camStream.getAudioTracks().length){camSrc=actx.createMediaStreamSource(camStream);camSrc.connect(master)}}catch(e){}
-    camReady=true;facing=f;
+    camStream=await navigator.mediaDevices.getUserMedia({ video:{facingMode:f,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:25,max:30}}, audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1} });
+    camEl.srcObject=camStream; camEl.muted=true; await camEl.play();
+    try{ if(camStream.getAudioTracks().length){ camSrc=actx.createMediaStreamSource(camStream); camSrc.connect(master); } }catch(e){}
+    camReady=true; facing=f;
     camEl.className=f==='user'?'':'back';
-    setStatus('ok','✅ الكاميرا جاهزة - اضغط بدء التسجيل');
+    setStatus('ok','✅ الكاميرا جاهزة - تشوفها في المعاينة');
   }catch(err){
     camReady=false;
     setStatus('err','⚠️ لم يسمح بالكاميرا: '+err.message+'<br>افتح في Chrome واسمح بالكاميرا والميكروفون');
@@ -448,11 +432,11 @@ async function startCam(f){
 }
 $('btnCamOn').addEventListener('click',()=>startCam(facing));
 $('btnSwitch').addEventListener('click',()=>{
-  if(!camReady)return;
-  if(phase!=='idle'){setStatus('err','⚠️ لا تبدل أثناء التسجيل');return}
+  if(!camReady) return;
+  if(phase!=='idle'){ setStatus('err','⚠️ لا تبدل أثناء التسجيل'); return; }
   startCam(facing==='user'?'environment':'user');
 });
-$('camZoom').addEventListener('input',e=>{camZoom=parseFloat(e.target.value);$('zoomVal').textContent=camZoom.toFixed(1)+'×'});
+$('camZoom').addEventListener('input',e=>{ camZoom=parseFloat(e.target.value); $('zoomVal').textContent=camZoom.toFixed(1)+'×'; });
 
 function resetButtons(){
   $('btnStart').classList.remove('hid');
@@ -462,87 +446,83 @@ function resetButtons(){
   $('resSel').disabled=false;
 }
 $('btnStart').addEventListener('click',async()=>{
-  if(phase!=='idle')return;
-  if(mode==='upload'&&!videoReady&&!img){setStatus('err','⚠️ ارفع الفيديو أو الصورة أولاً');return}
-  if(mode==='live'&&!camReady){setStatus('err','⚠️ شغّل الكاميرا أولاً');return}
+  if(phase!=='idle') return;
+  if(mode==='upload'&&!videoReady&&!img){ setStatus('err','⚠️ ارفع الفيديو أو الصورة أولاً'); return; }
+  if(mode==='live'&&!camReady){ setStatus('err','⚠️ شغّل الكاميرا أولاً'); return; }
   phase='countdown';
   try{
-    ensureAudio();await actx.resume();
+    ensureAudio(); await actx.resume();
     if(mode==='upload'){
-      if(videoReady&&!img){videoEl.muted=false;videoEl.volume=1;wireSources();await videoEl.play();videoEl.pause();videoEl.currentTime=0}
-      else if(img&&audioReady){audioEl.muted=false;audioEl.volume=1;wireSources();await audioEl.play();audioEl.pause();audioEl.currentTime=0}
+      if(videoReady&&!img){ videoEl.muted=false; videoEl.volume=1; wireSources(); await videoEl.play(); videoEl.pause(); videoEl.currentTime=0; }
+      else if(img&&audioReady){ audioEl.muted=false; audioEl.volume=1; wireSources(); await audioEl.play(); audioEl.pause(); audioEl.currentTime=0; }
     }
     master.gain.value=$('optSnd').checked?+$('vol').value:0;
-    $('btnStart').classList.add('hid');$('resSel').disabled=true;
-    if(mode==='live'&&$('optCD').checked){
-      for(cdVal=3;cdVal>0;cdVal--)await sleep(800);
-      cdVal=0;
-    }
+    $('btnStart').classList.add('hid'); $('resSel').disabled=true;
+    if(mode==='live'&&$('optCD').checked){ for(cdVal=3;cdVal>0;cdVal--) await sleep(800); cdVal=0; }
     drawMain();
     stream=cv.captureStream(25);
     const tracks=[...stream.getVideoTracks()];
-    const at=dest.stream.getAudioTracks();if(at.length)tracks.push(at[0]);
+    const at=dest.stream.getAudioTracks(); if(at.length) tracks.push(at[0]);
     recMime='';
     for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm']){
-      if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)){recMime=m;break}
+      if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)){ recMime=m; break; }
     }
     const opts={videoBitsPerSecond:CW>=1080?3500000:2000000,audioBitsPerSecond:128000};
-    if(recMime)opts.mimeType=recMime;
+    if(recMime) opts.mimeType=recMime;
     recorder=new MediaRecorder(new MediaStream(tracks),opts);
     chunks=[];
-    recorder.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+    recorder.ondataavailable=e=>{ if(e.data&&e.data.size>0) chunks.push(e.data); };
     recorder.onstop=async()=>{
-      stopTimer();phase='idle';isPaused=false;
-      try{wake&&wake.release()}catch(e){}wake=null;
+      stopTimer(); phase='idle'; isPaused=false;
+      try{wake&&wake.release()}catch(e){} wake=null;
       resetButtons();
-      if(!chunks.length){setStatus('err','⚠️ لم يتم التسجيل - حاول في Chrome');return}
+      if(!chunks.length){ setStatus('err','⚠️ لم يتم التسجيل - حاول في Chrome'); return; }
       let blob=new Blob(chunks,{type:recMime||'video/webm'});
       let finalMime=recMime||'video/webm';
-      window._lastBlob=blob;window._lastMime=finalMime;
+      window._lastBlob=blob; window._lastMime=finalMime;
       setStatus('ok','✅ تم التسجيل ('+(blob.size/1048576).toFixed(1)+' MB) - اضغط تحميل - يعمل بدون نت');
       $('btnDownload').classList.remove('hid');
     };
     recorder.start(500);
     startTimer();
-    try{if(navigator.wakeLock)wake=await navigator.wakeLock.request('screen')}catch(e){}
+    try{ if(navigator.wakeLock) wake=await navigator.wakeLock.request('screen'); }catch(e){}
     $('btnStop').classList.remove('hid');
-    if(mode==='live')$('btnPause').classList.remove('hid');
+    if(mode==='live') $('btnPause').classList.remove('hid');
     $('btnDownload').classList.add('hid');
     setStatus('busy','🔴 جاري التسجيل... اضغط إيقاف عند الانتهاء');
     const now=performance.now();
-    // لا بطاقة بداية أبدا - يبدأ مباشرة كفيديو عادي
     beginMain(now);
   }catch(err){
-    phase='idle';resetButtons();
+    phase='idle'; resetButtons();
     setStatus('err','⚠️ فشل التسجيل: '+(err.message||err));
   }
 });
 $('btnPause').addEventListener('click',()=>{
-  if(phase!=='main'||mode!=='live')return;
+  if(phase!=='main'||mode!=='live') return;
   if(!isPaused){
-    isPaused=true;pauseStart=Date.now();
+    isPaused=true; pauseStart=Date.now();
     try{recorder.pause()}catch(e){}
     $('btnPause').textContent='▶️ استئناف';
     setStatus('busy','⏸️ إيقاف مؤقت - اضغط استئناف');
   }else{
-    isPaused=false;pausedTotal+=Date.now()-pauseStart;
+    isPaused=false; pausedTotal+=Date.now()-pauseStart;
     try{recorder.resume()}catch(e){}
     $('btnPause').textContent='⏸️ إيقاف مؤقت';
     setStatus('busy','🔴 جاري التسجيل...');
   }
 });
 $('btnStop').addEventListener('click',()=>{
-  if(phase==='main')beginOutro(performance.now());
-  else if(phase==='outro')finish();
+  if(phase==='main') beginOutro(performance.now());
+  else if(phase==='outro') finish();
 });
 $('btnDownload').addEventListener('click',()=>{
-  const blob=window._lastBlob;if(!blob)return;
+  const blob=window._lastBlob; if(!blob) return;
   const ext=(window._lastMime||'').includes('mp4')?'mp4':'webm';
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=(mode==='live'?'aje_live_':'aje_ajmar_')+Date.now()+'.'+ext;a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=(mode==='live'?'aje_live_':'aje_ajmar_')+Date.now()+'.'+ext; a.click();
   setStatus('ok','✅ تم التحميل');
 });
-window.addEventListener('beforeunload',e=>{if(phase!=='idle'){e.preventDefault();e.returnValue='التسجيل جارٍ'}});
+window.addEventListener('beforeunload',e=>{ if(phase!=='idle'){ e.preventDefault(); e.returnValue='التسجيل جارٍ'; } });
 </script>
 </body>
 </html>
